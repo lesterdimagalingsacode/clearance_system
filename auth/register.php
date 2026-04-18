@@ -235,10 +235,7 @@ if (isset($_SESSION['user_id'])) {
             <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Block</label>
             <select id="blockId"
               class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50 text-gray-700">
-              <option value="">Select</option>
-              <option value="A">A</option>
-              <option value="B">B</option>
-              <option value="C">C</option>
+              <option value="">Select year level first</option>
             </select>
           </div>
         </div>
@@ -319,6 +316,41 @@ if (isset($_SESSION['user_id'])) {
         showError("Student ID must contain numbers and hyphens only.");
       } else {
         hideError();
+      }
+    });
+
+    // ── Dynamic block loading based on year level ──
+    yearLevel.addEventListener('change', async () => {
+      const year = yearLevel.value;
+
+      blockId.innerHTML = '<option value="">Loading...</option>';
+
+      if (!year) {
+        blockId.innerHTML = '<option value="">Select year level first</option>';
+        return;
+      }
+
+      try {
+        const response = await fetch(`../api/get_blocks.php?year_level=${year}`);
+        const blocks = await response.json();
+
+        if (blocks.length === 0) {
+          blockId.innerHTML = '<option value="">No blocks available</option>';
+          return;
+        }
+
+        blockId.innerHTML = '<option value="">Select block</option>';
+
+        blocks.forEach(block => {
+          const label = block.specialization
+            ? `${block.specialization} - Section ${block.section}`
+            : `Section ${block.section}`;
+
+          blockId.innerHTML += `<option value="${block.block_id}">${label}</option>`;
+        });
+
+      } catch (err) {
+        blockId.innerHTML = '<option value="">Failed to load blocks</option>';
       }
     });
 
