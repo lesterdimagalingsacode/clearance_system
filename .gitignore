@@ -1,0 +1,10 @@
+# Dependency
+node_modules/
+
+# PHP/Database secrets (IMPORTANT)
+dbConnect.php
+.env
+
+# Logs and OS files
+npm-debug.log*
+.DS_Store
